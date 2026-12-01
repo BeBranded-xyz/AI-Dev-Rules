@@ -1,0 +1,95 @@
+---
+description: QA checklists per change — zones in qa/*.yml, automatic lines with evidence, human lines only a person answers, staging checks, CI reporting without exposing the token. Apply when a project keeps a qa/ folder.
+globs:
+  - "qa/*.yml"
+  - "qa/*.yaml"
+alwaysApply: false
+---
+
+# QA checklists
+
+## When this applies
+
+Apply when `PROJECT.md` lists this module as active. Every change then gets its
+checklist from the files it touches, whatever the language of the project. The
+tool, its commands, and where results are sent are project facts in
+`PROJECT.md`. Automated tests stay governed by `core/testing.mdc`: a checklist
+runs them and adds what they cannot judge, it never replaces them.
+
+## Principles
+
+- **One checklist, two kinds of line.** `auto`: a machine checks it and gives
+  evidence. `human`: a person checks it, because a machine cannot judge it.
+- **No OK without evidence** on an `auto` line. A check that could not run is
+  not a success; it goes to a person with the reason.
+- **An agent never answers a `human` line**, even with a person's account.
+- **No change goes unnoticed**: a changed file no zone covers is a line for a
+  person.
+
+## Rules
+
+### Zones
+
+- **One `qa/<zone>.yml` per part of the product** a user would name (checkout,
+  sign-in, search), not per technical layer. The zone has its file's name.
+- **A new feature adds or updates its zone in the same PR**, with at least one
+  `auto` line when anything can be checked by a machine.
+- **Never rename a line's `id`** without a reason: it links the line to its
+  results.
+- **`auto` whenever a command can decide.** `human` is for what needs an eye,
+  an ear, a real device, or judgment: layout, wording, a real email, a payment
+  flow in test mode.
+- **A `human` line is a short list of actions with the expected result**, for
+  someone who has not read the code. "Test the page" is not a step.
+- **`when: always` is for the few checks every change can break.**
+
+### Writing safe checks
+
+- **Commands are lists, never shell sentences.**
+- **A check never prints a secret** and never writes to production. When
+  staging shares production data, checks that write run locally, and people
+  use the test account named in `PROJECT.md`.
+- **Visual checks name the screens, sizes, and themes** to look at.
+
+### Before reporting a change done
+
+1. Commit, then run the plan and the automatic lines on that commit.
+2. Fix every failed `auto` line, or report it as failed with its evidence.
+3. Give the remaining `human` lines to the team, and say they are not checked.
+
+### In CI
+
+- **Two jobs.** The first runs the checks and has no secret. The second has the
+  token, sends the report, checks out nothing, and runs nothing from the
+  project. Two steps of one job are not enough: checked code can tamper with
+  the next step.
+- **Check the pull request's head commit**, not the temporary merge commit, so
+  the evidence is about the version people review.
+- **Never on `pull_request_target` or `workflow_run`.** Nothing is sent for a
+  pull request from a fork.
+- **One token per project, with the fewest rights.** Anybody who can push a
+  branch can edit a `pull_request` workflow and read its secrets.
+- **A failed check still sends its report**, then fails the job.
+- **In a public repository, run summaries and artifacts are public**, including
+  the output kept as evidence.
+
+## Testing
+
+- **Validation runs in the check command**: an invalid file, an unknown key, or
+  a path that matches nothing fails.
+- **A new zone is tried on a real change**: its lines appear for a file it
+  covers, and not for another.
+- **Each new `auto` line is seen failing once** before it is trusted.
+- **The CI workflow has a test or a review** proving that no secret reaches the
+  job that runs the project's code.
+
+## Checklist when touching QA checklists
+
+- [ ] Every changed product file belongs to a zone
+- [ ] Each `auto` line runs from a clean checkout and was seen failing once
+- [ ] Each `human` line has steps and an expected result, and needs a person
+- [ ] No line id renamed without a reason
+- [ ] No check prints a secret or writes to production
+- [ ] Validation passes in the check command
+- [ ] CI keeps the token out of the job that runs the project's code
+- [ ] Remaining `human` lines reported as not checked

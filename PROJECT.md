@@ -201,6 +201,7 @@ A rule for a tech you don't use is ignored.
 - [ ] `ai-features` — the product calls LLMs
 - [ ] `library-publishing` — the project ships packages others install (npm, PyPI, crates.io…)
 - [ ] `open-source` — the repository is public or distributed under an open-source license
+- [ ] `qa-checklists` — a checklist per change from `qa/*.yml`, with lines for a machine and lines for people (write here: the tool and its commands, where results are sent, the test account)
 - [ ] `maintenance` — monthly ritual, debt register (recommended for every project past MVP)
 - [ ] `graphify` — knowledge-graph tooling (`graphify-out/`)
 
