@@ -9,6 +9,12 @@ version reference. Do not imply that uncommitted edits have a released version.
 
 ### New requirements
 
+- New optional module `qa-checklists`: a checklist per change from `qa/*.yml`,
+  evidence on every automatic line, human lines only a person answers, and CI
+  that keeps the token out of the job that runs the project's code.
+- Migration: projects with a `qa/` folder tick `qa-checklists` in `PROJECT.md`
+  section 9 and write there the tool, where results are sent, and the test
+  account. Other projects have nothing to do.
 - `i18n` is required from the first commit in every project with user-facing
   text, even single-locale: ICU library wired at the root, one default-locale
   file, no literal strings, `Intl` formatting, no-literal lint and missing-key
