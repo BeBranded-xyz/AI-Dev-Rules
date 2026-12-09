@@ -1,5 +1,11 @@
-# CI pipeline. Stages follow core/testing.mdc gates: every PR runs the commit
-# gate + the PR gate. Jobs are independent so failures are attributable.
+# CI pipeline. Stages follow core/testing.mdc gates. Every push to a PR runs the
+# LIGHT gate (static, secrets and dependencies, unit). The heavy suites run once,
+# in the merge queue (`merge_group`), on the exact tree the branch will get, and on
+# pushes to main and manual runs (core/github-workflow.mdc, "CI cost"). Turn the
+# merge queue on in the branch ruleset, with `gate` as the required check.
+# Without a merge queue, drop the `if: github.event_name != 'pull_request'` lines
+# (and run mutation/fuzz on `pull_request`) so the PR runs everything.
+# Jobs are independent so failures are attributable.
 #
 # Defaults assume pnpm + Node 22 + TypeScript with the scripts named below in
 # package.json (see TEST_PLAN.md for what each runs). For another stack, swap
@@ -10,8 +16,10 @@ name: CI
 
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -98,7 +106,7 @@ jobs:
     name: Mutation testing on changed files
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'merge_group'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, fetch-depth: 0 }
@@ -106,13 +114,14 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm stryker run --incremental --since "origin/$BASE_REF"
-        env: { BASE_REF: "${{ github.base_ref }}" }
+      - run: pnpm stryker run --incremental --since "$BASE_SHA"
+        env: { BASE_SHA: "${{ github.event.merge_group.base_sha }}" }
 
   integration:
     name: Integration, API, contract, database, migrations
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    if: github.event_name != 'pull_request'
     services:
       postgres:
         image: postgres:16
@@ -143,7 +152,7 @@ jobs:
     name: Fuzz changed boundaries (time-boxed)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'merge_group'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -157,6 +166,7 @@ jobs:
     name: Component, accessibility, visual regression
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    if: github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -176,6 +186,7 @@ jobs:
     name: E2E critical paths (desktop + mobile)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    if: github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -194,6 +205,7 @@ jobs:
     name: Benchmarks + Lighthouse budgets
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    if: github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -208,6 +220,7 @@ jobs:
     name: Container + IaC scanning
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    if: github.event_name != 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }

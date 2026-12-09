@@ -74,7 +74,14 @@ disable a gate to merge or ship.
 - Secret scanning
 - Dead-code and unused-dependency detection
 
-**On every pull request (CI)**
+**On every push to a pull request (CI, light)**
+- The commit gate again, on a clean runner
+- Dependency vulnerability scan, license scan, secret scanning, SAST
+- Build
+
+**Before merge (CI, in the merge queue: `merge_group`, once per merge)**
+- Everything heavier runs here, not on each push (`core/github-workflow.mdc`,
+  "CI cost"). A project without a merge queue runs it on the PR instead.
 - Component tests, accessibility tests (axe), visual regression
 - Integration tests against real local services (DB, cache, queue) in containers
 - API tests, contract tests, OpenAPI lint
@@ -82,7 +89,7 @@ disable a gate to merge or ship.
 - Idempotency and concurrency tests
 - E2E critical paths on desktop and mobile viewports
 - Mutation testing on changed files (score threshold in `TEST_PLAN.md`)
-- Dependency vulnerability scan, license scan, SAST, container and IaC scan
+- Container and IaC scan
 - Fuzzing of changed boundaries (time-boxed)
 - Performance benchmarks with thresholds; Lighthouse CI budgets for web
 - Coverage per layer must not decrease

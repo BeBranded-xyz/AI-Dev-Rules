@@ -14,6 +14,11 @@ version reference. Do not imply that uncommitted edits have a released version.
   Agents push in batches, not after every commit. Migration: projects with a
   `staging` branch add `merge_group` to their CI and the merge queue rule to the
   branch's ruleset (done on dashly first, 2026-12-09).
+- `core/testing.mdc` gates: the PR gate is split into a light gate on every push
+  and a merge-queue gate (heavy suites once per merge). The `ci.yml` template
+  follows: `merge_group` trigger, heavy jobs skipped on `pull_request`.
+  Migration: `init.sh --update` does not overwrite a project's `ci.yml`; copy the
+  `on:` block and the `if:` lines by hand, then enable the merge queue.
 - New optional module `qa-checklists`: a checklist per change from `qa/*.yml`,
   evidence on every automatic line, human lines only a person answers, and CI
   that keeps the token out of the job that runs the project's code.
