@@ -141,6 +141,24 @@ changes locally.
 - A reviewed PR merged into protected `main` triggers production impact analysis.
   Deploy only affected units after their gates pass, per `modules/deployments.mdc`.
 
+### CI cost: light PR, full suites once in the merge queue
+
+Every push to an open PR reruns its CI, and every PR builds previews. Runner minutes
+and builds are billed (Blacksmith, Vercel), so:
+
+- **Merge queue** on the integration branch (`staging`) where the project has one.
+  A PR into it runs the **light** pipeline only (lint, typecheck, static gates, build);
+  the heavy suites (integration, E2E, coverage) run **once**, in the queue
+  (`merge_group` trigger), on the exact tree the branch will get. Merge with
+  `gh pr merge <n>` (it joins the queue); never `--admin` to skip it.
+- Workflows declare `concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }`.
+- Commit at each green step **locally**; push when the PR is ready for review or
+  when you need CI, not after every commit.
+- A suite already green on the same git tree is not rerun (tree markers, see
+  dashly `.github/ci-tested.sh`).
+- Monorepos: a Vercel project builds only when its folder or dependencies moved
+  (`turbo-ignore` or equivalent); no previews for projects nobody reviews.
+
 ## Hotfix Procedure
 
 1. Branch `hotfix/descriptive-name` from `main`.

@@ -9,6 +9,11 @@ version reference. Do not imply that uncommitted edits have a released version.
 
 ### New requirements
 
+- CI cost (`core/github-workflow.mdc`): a PR into the integration branch runs a
+  light pipeline; heavy suites run once in a GitHub merge queue (`merge_group`).
+  Agents push in batches, not after every commit. Migration: projects with a
+  `staging` branch add `merge_group` to their CI and the merge queue rule to the
+  branch's ruleset (done on dashly first, 2026-12-09).
 - New optional module `qa-checklists`: a checklist per change from `qa/*.yml`,
   evidence on every automatic line, human lines only a person answers, and CI
   that keeps the token out of the job that runs the project's code.
