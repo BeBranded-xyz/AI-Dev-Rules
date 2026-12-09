@@ -172,7 +172,8 @@ output, not hidden or explained away.
 
 - Work on a feature or fix branch, never directly on `main`.
 - Commit at each green step with a conventional commit message
-  (`github-workflow.mdc`). Never bundle unrelated changes.
+  (`github-workflow.mdc`); push in batches, not after every commit (its
+  "CI cost" section). Never bundle unrelated changes.
 - Never commit secrets, lockfile-less installs, generated artifacts not meant
   for the repo, or `.env` files.
 - Never amend or rebase commits that have been pushed to a shared branch.
